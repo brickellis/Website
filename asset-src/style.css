@@ -189,6 +189,52 @@ canvas {
   border: 1px solid var(--rule);
 }
 
+/* ---------- tables ---------- */
+
+/* The wrapper scrolls sideways on narrow screens so the page never does. */
+.table-wrap {
+  margin: 2rem 0;
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+th,
+td {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+}
+th:last-child,
+td:last-child {
+  padding-right: 0;
+}
+/* header row, only present when the Markdown has a separator row */
+th {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom-width: 2px;
+}
+/* keep dates and other short first-column labels on one line */
+td:first-child {
+  white-space: nowrap;
+}
+/* column alignment from the separator row (:---, :---:, ---:) */
+.align-left {
+  text-align: left;
+}
+.align-center {
+  text-align: center;
+}
+.align-right {
+  text-align: right;
+}
+
 /* ---------- code and terminal ---------- */
 
 code,
@@ -285,5 +331,8 @@ details.toc ul ul {
   }
   nav.home {
     top: 0.75rem;
+  }
+  td:first-child {
+    white-space: normal;
   }
 }

@@ -1,0 +1,166 @@
+program,city,state,schools,lat,lon,pop_without,pop_with,change
+University of Alabama at Birmingham Marnix E. Heersink School of Medicine,Birmingham,Alabama,1,33.5207,-86.8025,3521938,3521938,0
+Frederick P. Whiddon College of Medicine at the University of South Alabama,Mobile,Alabama,1,30.6944,-88.043,2153451,2153451,0
+Arizona State University John Shufeldt School of Medicine and Medical Engineering,Phoenix,Arizona,1,33.4511,-112.062,1982935,1982935,0
+University of Arizona College of Medicine - Phoenix,Phoenix,Arizona,1,33.4520517,-112.0636789,4067481,4066610,-871
+University of Arizona College of Medicine - Tucson,Tucson,Arizona,1,32.2217,-110.9265,1359606,1359606,0
+Alice L. Walton School of Medicine,Bentonville,Arkansas,1,36.3728,-94.2088,3160923,3160923,0
+University of Arkansas for Medical Sciences College of Medicine,Little Rock,Arkansas,1,34.7465,-92.2896,1529248,1529248,0
+California Northstate University College of Medicine,Elk Grove,California,1,38.4088,-121.3716,3794574,3794574,0
+California University of Science and Medicine - School of Medicine,Colton,California,1,34.0739,-117.3136,633605,633605,0
+Charles R. Drew University of Medicine and Science College of Medicine,Los Angeles,California,1,33.9268277,-118.2423499,1113881,1113881,0
+David Geffen School of Medicine at UCLA,Los Angeles,California,1,34.0628561,-118.3573303,4279386,4279386,0
+Kaiser Permanente Bernard J. Tyson School of Medicine,Pasadena,California,1,34.1478,-118.1445,6573659,6573659,0
+Keck School of Medicine of the University of Southern California,Los Angeles,California,1,34.0618,-118.2085,447709,447709,0
+Loma Linda University School of Medicine,Loma Linda,California,1,34.0483,-117.2612,2638685,2638685,0
+Stanford University School of Medicine,Palo Alto,California,1,37.4419,-122.143,6249906,6249906,0
+"University of California, Davis School of Medicine",Davis,California,1,38.5449,-121.7405,1872759,1872759,0
+"University of California, Irvine School of Medicine",Irvine,California,1,33.6695,-117.8231,3379623,3379623,0
+"University of California, Riverside School of Medicine",Riverside,California,1,33.9534,-117.3962,607527,607527,0
+"University of California, San Diego School of Medicine",San Diego,California,1,32.7157,-117.1647,3208657,3208657,0
+"University of California, San Francisco School of Medicine",San Francisco,California,1,37.7749,-122.4194,2706570,2706570,0
+University of Colorado School of Medicine,Aurora,Colorado,1,39.7294,-104.8319,6503273,6435855,-67418
+Frank H. Netter MD School of Medicine at Quinnipiac University,North Haven,Connecticut,1,41.3909,-72.8595,877127,877127,0
+University of Connecticut School of Medicine,Farmington,Connecticut,1,41.7198,-72.832,1976447,1976447,0
+Yale School of Medicine,New Haven,Connecticut,1,41.3081,-72.9282,1115052,1115052,0
+George Washington University School of Medicine and Health Sciences,Washington,District of Columbia,1,38.899865,-77.0474485,1377898,1377898,0
+Georgetown University School of Medicine,Washington,District of Columbia,1,38.9089393,-77.0745796,1735315,1735315,0
+Howard University College of Medicine,Washington,District of Columbia,1,38.9221121,-77.0196303,1240355,1240355,0
+Charles E. Schmidt College of Medicine at Florida Atlantic University,Boca Raton,Florida,1,26.3587,-80.0831,2390051,2390051,0
+Florida International University Herbert Wertheim College of Medicine,Miami,Florida,1,25.756,-80.374,3930677,3930677,0
+Florida State University College of Medicine,Tallahassee,Florida,1,30.4383,-84.2807,1671295,1671295,0
+Nova Southeastern University Dr. Kiran C. Patel College of Allopathic Medicine,Fort Lauderdale,Florida,1,26.1223,-80.1434,1297748,1297748,0
+University of Central Florida College of Medicine,Orlando,Florida,1,28.5383,-81.3792,5195361,5195361,0
+University of Florida College of Medicine,Gainesville,Florida,1,29.6516,-82.3248,3290404,3290404,0
+University of Miami Leonard M. Miller School of Medicine,Miami,Florida,1,25.7905,-80.2118,277898,277898,0
+USF Health Morsani College of Medicine,Tampa,Florida,1,27.9475,-82.4584,5678287,5678287,0
+Emory University School of Medicine,Atlanta,Georgia,1,33.7936353,-84.3221796,4157648,4157648,0
+Medical College of Georgia at Augusta University,Augusta,Georgia,1,33.471,-81.9748,1056160,1056160,0
+Mercer University School of Medicine,Macon,Georgia,1,32.8407,-83.6324,1438186,1438186,0
+Morehouse School of Medicine,Atlanta,Georgia,1,33.742984,-84.4120247,3297932,3297932,0
+University of Georgia School of Medicine,Athens,Georgia,1,33.9609,-83.3779,1211962,1211962,0
+John A. Burns School of Medicine University of Hawaii at Manoa,Honolulu,Hawaii,1,21.3069,-157.8583,1432820,1432820,0
+Carle Illinois College of Medicine,Urbana-Champaign,Illinois,1,40.1106,-88.2073,968620,968620,0
+Chicago Medical School at Rosalind Franklin University of Medicine and Science,North Chicago,Illinois,1,42.3256,-87.8412,1897252,1897252,0
+Loyola University Chicago Stritch School of Medicine,Maywood,Illinois,1,41.8792,-87.8431,4431916,4431916,0
+Northwestern University Feinberg School of Medicine,Chicago,Illinois,1,41.8961124,-87.6172378,262872,262872,0
+Rush Medical College of Rush University Medical Center,Chicago,Illinois,1,41.8746441,-87.669135,343936,343936,0
+Southern Illinois University School of Medicine,Springfield,Illinois,1,39.8017,-89.6437,1032100,1032100,0
+"University of Chicago Division of the Biological Sciences, The Pritzker School of Medicine",Chicago,Illinois,1,41.7907,-87.6035,3333876,3333876,0
+University of Illinois College of Medicine,Chicago,Illinois,1,41.8748613,-87.6519866,47439,47439,0
+Indiana University School of Medicine,Indianapolis,Indiana,1,39.7684,-86.158,3474993,3474993,0
+University of Iowa Roy J. and Lucille A. Carver College of Medicine,Iowa City,Iowa,1,41.6611,-91.5302,2475300,2475300,0
+University of Kansas School of Medicine,Kansas City,Kansas,1,39.1142,-94.6275,1991006,1991006,0
+University of Kentucky College of Medicine,Lexington,Kentucky,1,37.9887,-84.4777,1419443,1419443,0
+University of Louisville School of Medicine,Louisville,Kentucky,1,38.2542,-85.7594,2494397,2494397,0
+Louisiana State University School of Medicine in Shreveport,Shreveport,Louisiana,1,32.5251,-93.7502,1492663,1492663,0
+LSU Health Sciences Center School of Medicine in New Orleans,New Orleans,Louisiana,1,29.9553,-90.0788,352495,352495,0
+Tulane University School of Medicine,New Orleans,Louisiana,1,29.9579438,-90.0778585,709034,709034,0
+Xavier Ochsner College of Medicine,New Orleans,Louisiana,1,29.9624,-90.107,2348040,2348040,0
+Johns Hopkins University School of Medicine,Baltimore,Maryland,1,39.2987275,-76.5883163,2061097,2061097,0
+"Uniformed Services University of the Health Sciences, F. Edward Hébert School of Medicine",Bethesda,Maryland,1,38.9807,-77.1003,2964068,2964068,0
+University of Maryland School of Medicine,Baltimore,Maryland,1,39.2893,-76.6247,1447094,1447094,0
+Boston University Aram V. Chobanian & Edward Avedisian School of Medicine,Boston,Massachusetts,1,42.3361,-71.0722,738894,738894,0
+Harvard Medical School,Boston,Massachusetts,1,42.3369167,-71.1038922,1690845,1690845,0
+Tufts University School of Medicine,Boston,Massachusetts,1,42.3499675,-71.0621085,2066971,2066971,0
+University of Massachusetts T.H. Chan School of Medicine,Worcester,Massachusetts,1,42.2626,-71.8023,2062183,2062183,0
+Covenant HealthCare College of Medicine at Central Michigan University,Mount Pleasant,Michigan,1,43.5978,-84.7675,1807272,1807272,0
+Michigan State University College of Human Medicine,East Lansing,Michigan,1,42.737,-84.4839,999292,999292,0
+Oakland University William Beaumont School of Medicine,Rochester,Michigan,1,42.6806,-83.1338,2485434,2485434,0
+University of Michigan Medical School,Ann Arbor,Michigan,1,42.2776,-83.7409,1394945,1394945,0
+Wayne State University School of Medicine,Detroit,Michigan,1,42.3314,-83.0457,1394131,1394131,0
+Western Michigan University Homer Stryker M.D. School of Medicine,Kalamazoo,Michigan,1,42.2917,-85.5872,2555044,2555044,0
+Mayo Clinic Alix School of Medicine,Rochester,Minnesota,1,44.0216,-92.4699,1313312,1313312,0
+University of Minnesota Medical School,Minneapolis,Minnesota,1,44.98,-93.2638,5250619,5250619,0
+University of Mississippi School of Medicine,Jackson,Mississippi,1,32.2988,-90.1848,1519415,1519415,0
+Saint Louis University School of Medicine,St. Louis,Missouri,1,38.635359,-90.231845,1461832,1461832,0
+University of Missouri-Columbia School of Medicine,Columbia,Missouri,1,38.9517,-92.3341,1018686,1018686,0
+University of Missouri-Kansas City School of Medicine,Kansas City,Missouri,1,39.0997,-94.5786,1502671,1502671,0
+Washington University in St. Louis School of Medicine,St. Louis,Missouri,1,38.6355,-90.2645,2137682,2137682,0
+Creighton University School of Medicine,Omaha,Nebraska,1,41.2658565,-95.9450555,691848,691848,0
+University of Nebraska College of Medicine,Omaha,Nebraska,1,41.2577933,-96.0104971,1648341,1648341,0
+Kirk Kerkorian School of Medicine at UNLV,Las Vegas,Nevada,1,36.16363,-115.16487,2210544,2190802,-19742
+Roseman University College of Medicine,Las Vegas,Nevada,1,36.1211872,-115.3219591,1838397,1838397,0
+"University of Nevada, Reno School of Medicine",Reno,Nevada,1,39.5296,-119.8138,1552459,1552459,0
+Geisel School of Medicine at Dartmouth,Hanover,New Hampshire,1,43.7022,-72.2896,1938609,1938609,0
+Cooper Medical School of Rowan University,Camden,New Jersey,1,39.926,-75.1196,2164423,2164423,0
+Hackensack Meridian School of Medicine,Nutley,New Jersey,1,40.8223,-74.1599,2088456,2088456,0
+Rutgers New Jersey Medical School,Newark,New Jersey,1,40.7357,-74.1724,1527892,1527892,0
+"Rutgers, Robert Wood Johnson Medical School",Piscataway,New Jersey,1,40.4993,-74.399,3288550,3288550,0
+University of New Mexico School of Medicine,Albuquerque,New Mexico,1,35.0845,-106.6511,1687217,1680137,-7080
+Albany Medical College,Albany,New York,1,42.6526,-73.7562,1603822,1603822,0
+Albert Einstein College of Medicine,New York,New York,1,40.8542807,-73.8456159,1444335,1444335,0
+Columbia University Vagelos College of Physicians and Surgeons,New York,New York,1,40.8408,-73.9419,818357,818357,0
+CUNY School of Medicine,New York,New York,1,40.82,-73.9493,331687,331687,0
+Donald and Barbara Zucker School of Medicine at Hofstra/Northwell,Hempstead,New York,1,40.7062,-73.6187,1106066,1106066,0
+Icahn School of Medicine at Mount Sinai,New York,New York,1,40.789793,-73.9532536,526018,526018,0
+Jacobs School of Medicine and Biomedical Sciences at the University at Buffalo,Buffalo,New York,1,42.8865,-78.8784,1705915,1705915,0
+New York Medical College,Valhalla,New York,1,41.0748,-73.7743,2284026,2284026,0
+NYU Grossman School of Medicine,New York,New York,1,40.7421,-73.9739,1251587,1251587,0
+NYU Grossman Long Island School of Medicine,Mineola,New York,1,40.7493,-73.6407,1093983,1093983,0
+Renaissance School of Medicine at Stony Brook University,Stony Brook,New York,1,40.9257,-73.1409,1107762,1107762,0
+State University of New York Upstate Medical University Alan and Marlene Norton College of Medicine,Syracuse,New York,1,43.0481,-76.1474,1588677,1588677,0
+SUNY Downstate Health Sciences University College of Medicine,Brooklyn,New York,1,40.6501,-73.9496,3427522,3427522,0
+University of Rochester School of Medicine and Dentistry,Rochester,New York,1,43.1548,-77.6156,1213545,1213545,0
+Weill Cornell Medicine,New York,New York,1,40.767009,-73.9547002,693555,693555,0
+Brody School of Medicine at East Carolina University,Greenville,North Carolina,1,35.6127,-77.3663,1216843,1216843,0
+Methodist University Cape Fear Valley Health School of Medicine,Fayetteville,North Carolina,1,35.0527,-78.8784,2133580,2133580,0
+Duke University School of Medicine,Durham,North Carolina,1,35.994,-78.8986,1815999,1815999,0
+University of North Carolina School of Medicine,Chapel Hill,North Carolina,1,35.9132,-79.0558,972026,972026,0
+Wake Forest University School of Medicine,Winston-Salem,North Carolina,1,36.0999,-80.2442,3805049,3805049,0
+University of North Dakota School of Medicine and Health Sciences,Grand Forks,North Dakota,1,47.9253,-97.0328,1389162,1389162,0
+Boonshoft School of Medicine Wright State University,Dayton,Ohio,1,39.7589,-84.1916,1762812,1762812,0
+Case Western Reserve University School of Medicine,Cleveland,Ohio,1,41.4995,-81.6954,2298042,2298042,0
+Northeast Ohio Medical University College of Medicine,Rootstown,Ohio,1,41.1056,-81.2424,2236422,2236422,0
+The Ohio State University College of Medicine,Columbus,Ohio,1,39.9612,-82.9988,2867111,2867111,0
+University of Cincinnati College of Medicine,Cincinnati,Ohio,1,39.1271,-84.5144,2193253,2193253,0
+University of Toledo College of Medicine and Life Sciences,Toledo,Ohio,1,41.6639,-83.5552,1523051,1523051,0
+University of Oklahoma College of Medicine,Oklahoma City,Oklahoma,1,35.4676,-97.5164,3761450,3761450,0
+Oregon Health & Science University School of Medicine,Portland,Oregon,1,45.5234,-122.6762,4973971,4973971,0
+Drexel University College of Medicine,Philadelphia,Pennsylvania,1,39.9567546,-75.164675,61586,61586,0
+Geisinger Commonwealth School of Medicine,Scranton,Pennsylvania,1,41.4092,-75.6649,1814822,1814822,0
+Lewis Katz School of Medicine at Temple University,Philadelphia,Pennsylvania,1,40.0034,-75.15,3142733,3142733,0
+Penn State College of Medicine,Hershey,Pennsylvania,1,40.2859,-76.6505,2946076,2946076,0
+Raymond and Ruth Perelman School of Medicine at the University of Pennsylvania,Philadelphia,Pennsylvania,1,39.9475797,-75.1931302,2172958,2172958,0
+Sidney Kimmel Medical College at Thomas Jefferson University,Philadelphia,Pennsylvania,1,39.9477,-75.1587,63125,63125,0
+University of Pittsburgh School of Medicine,Pittsburgh,Pennsylvania,1,40.4406,-79.9959,3056008,3056008,0
+Ponce Health Sciences University School of Medicine,Ponce,Puerto Rico,1,18.0103,-66.624,1116655,1116655,0
+San Juan Bautista School of Medicine,San Juan,Puerto Rico,1,18.4413149,-66.0672008,103305,103305,0
+Universidad Central del Caribe School of Medicine,Bayamon,Puerto Rico,1,18.3986,-66.1557,916115,916115,0
+University of Puerto Rico School of Medicine,San Juan,Puerto Rico,1,18.4046351,-66.0478486,1048759,1048759,0
+The Warren Alpert Medical School of Brown University,Providence,Rhode Island,1,41.824,-71.4128,2426277,2426277,0
+Medical University of South Carolina College of Medicine,Charleston,South Carolina,1,32.7763,-79.9327,1848422,1848422,0
+"University of South Carolina School of Medicine, Greenville",Greenville,South Carolina,1,34.8526,-82.394,2637760,2637760,0
+"USC Kay and C. Edward Floyd, M.D. School of Medicine",Columbia,South Carolina,1,34.0007,-81.0348,1936067,1936067,0
+University of South Dakota Sanford School of Medicine,Vermillion,South Dakota,1,42.7794,-96.9292,1341322,1341322,0
+East Tennessee State University James H. Quillen College of Medicine,Johnson City,Tennessee,1,36.3134,-82.3535,2736130,2736130,0
+Meharry Medical College School of Medicine,Nashville,Tennessee,1,36.166023,-86.8075619,1935645,1935645,0
+"Thomas F. Frist, Jr. College of Medicine at Belmont University",Nashville,Tennessee,1,36.1337,-86.7961,2576039,2576039,0
+University of Tennessee Health Science Center College of Medicine,Memphis,Tennessee,1,35.1495,-90.049,2716739,2716739,0
+Vanderbilt University School of Medicine,Nashville,Tennessee,1,36.1438011,-86.8028189,152457,152457,0
+Anne Burnett Marion School of Medicine at Texas Christian University,Fort Worth,Texas,1,32.7254,-97.3208,3857349,3857349,0
+Baylor College of Medicine School of Medicine,Houston,Texas,1,29.7105439,-95.3958079,1969423,1969423,0
+Dell Medical School – University of Texas at Austin,Austin,Texas,1,30.2672,-97.7431,3394320,3394320,0
+McGovern Medical School at UTHealth Houston,Houston,Texas,1,29.7069,-95.3975,2035184,2035184,0
+Paul L. Foster School of Medicine Texas Tech University Health Sciences Center at El Paso,El Paso,Texas,1,31.7587,-106.4869,1337425,1337425,0
+Texas A&M University Naresh K. Vashisht College of Medicine,College Station,Texas,1,30.628,-96.3344,1048339,1048339,0
+Texas Tech University Health Sciences Center School of Medicine,Lubbock,Texas,1,33.5779,-101.8552,1842834,1842834,0
+The University of Texas at San Antonio Joe R. and Teresa Lozano Long School of Medicine,San Antonio,Texas,1,29.4241,-98.4936,3460399,3460399,0
+The University of Texas at Tyler School of Medicine,Tyler,Texas,1,32.3513,-95.3011,1181655,1181655,0
+University of Houston Tilman J. Fertitta Family College of Medicine,Houston,Texas,1,29.7208,-95.3436,3345373,3345373,0
+University of Texas Medical Branch John Sealy School of Medicine,Galveston,Texas,1,29.3013,-94.7977,1196407,1196407,0
+University of Texas Rio Grande Valley School of Medicine,Edinburg,Texas,1,26.3017,-98.1633,2029434,2029434,0
+University of Texas Southwestern Medical School,Dallas,Texas,1,32.7831,-96.8067,5742271,5742271,0
+Brigham Young University School of Medicine,Provo,Utah,1,40.2338,-111.6585,,1210965,
+Spencer Fox Eccles School of Medicine at the University of Utah,Salt Lake City,Utah,1,40.7608,-111.8911,4925240,3809386,-1115854
+"Robert Larner, M.D. College of Medicine at the University of Vermont",Burlington,Vermont,1,44.4759,-73.2121,737562,737562,0
+Macon & Joan Brock Virginia Health Sciences Eastern Virginia Medical School at Old Dominion University,Norfolk,Virginia,1,36.8468,-76.2852,1944087,1944087,0
+University of Virginia School of Medicine,Charlottesville,Virginia,1,38.0293,-78.4767,907186,907186,0
+Virginia Commonwealth University School of Medicine,Richmond,Virginia,1,37.5538,-77.4603,1707953,1707953,0
+Virginia Tech Carilion School of Medicine,Roanoke,Virginia,1,37.271,-79.9414,1138738,1138738,0
+University of Washington School of Medicine,Seattle,Washington,1,47.6062,-122.3321,5859131,5859131,0
+Washington State University Elson S. Floyd College of Medicine,Spokane,Washington,1,47.6597,-117.4291,3132774,3132774,0
+Marshall University Joan C. Edwards School of Medicine,Huntington,West Virginia,1,38.4192,-82.4451,1275383,1275383,0
+West Virginia University School of Medicine,Morgantown,West Virginia,1,39.6295,-79.9559,954372,954372,0
+Medical College of Wisconsin,Milwaukee,Wisconsin,1,43.0389,-87.9065,2958179,2958179,0
+University of Wisconsin School of Medicine and Public Health,Madison,Wisconsin,1,43.0731,-89.4012,2339150,2339150,0

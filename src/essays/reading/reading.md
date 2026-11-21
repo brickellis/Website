@@ -3,9 +3,9 @@ title: Obstacles to Reading
 date: November 11, 2026
 ---
 
-A year ago, I put a book in my car to replace scrolling on my phone. I am now on my third car-book, which seemed like a concerning amount of car-reading until I did the math.
+A year ago, I put a book in my car to replace scrolling on my phone. I recently started my third car-book, which seemed like a concerning amount of car-reading until I did the math.
 
-The average book ranges from 50,000 to 100,000 words.[^1] With a conservative reading speed estimate of 200 words per minute,[^2] they each take 4-8 hours to read. Since a minute a day for 365 days is 6 hours, each minute a day spent reading finishes a book a year.
+The average book ranges from 50,000 to 100,000 words.[^1] With a conservative reading speed estimate of 200 words per minute,[^2] they each take 4-8 hours to read. Since 365 minutes is 6 hours, each minute a day spent reading finishes a book a year.
 
 A minute a day is a book a year.  
 Five minutes a day is five books a year.  

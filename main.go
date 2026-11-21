@@ -25,6 +25,9 @@ package main
 //
 // asset-src/ is optional: if it doesn't exist, only src/ is used.
 //
+// Files whose names begin with "_" (_notes.txt, _draft.md) are left out of
+// docs/ entirely: they are neither copied nor converted.
+//
 // Every page gets a "BrickAcademy" link back to the home page. To leave it off
 // a page, put "nav: false" in that page's front matter:
 //
@@ -32,6 +35,32 @@ package main
 //	title: Home
 //	nav: false
 //	---
+//
+// Tables are lines that start with "|". A row directly followed by a
+// separator row (| --- | --- |) is the header; without one the table has no
+// header at all. Colons in the separator align a column (:--- left, :---: center,
+// ---: right). Use \| for a literal pipe inside a cell:
+//
+//	| Date          | Event          |
+//	| ------------- | -------------- |
+//	| July 29, 2024 | Announcement   |
+//
+// Footnotes: write [^id] in the text and define it anywhere with [^id]: text.
+// Indent following lines by 4 spaces (or a tab) to keep going in the same note;
+// a blank line between indented lines starts a new paragraph inside it, two
+// trailing spaces make a line break, and lists and other blocks work too:
+//
+//	Some claim.[^1]
+//
+//	[^1]: First paragraph.
+//
+//	    Second paragraph.
+//
+// Quotes: lines starting with ">". As in paragraphs, two trailing spaces at the
+// end of a quoted line start a new line inside the quote:
+//
+//	> Roses are red,
+//	> violets are blue.
 //
 // Pages expect style.css at the root of the merged site. Pages with math also
 // need katex/katex.css and katex/fonts/ (copied from KaTeX's dist/ folder).
@@ -163,6 +192,10 @@ func docs(src, assets, out string, newTab bool) error {
 
 			dstRel := rel
 			isMarkdown := strings.HasSuffix(rel, ".md")
+			// Files whose name begins with "_" are left out entirely.
+			if strings.HasPrefix(d.Name(), "_") {
+				return nil
+			}
 			if isMarkdown {
 				dstRel = markdownDest(rel)
 			}
@@ -358,6 +391,7 @@ var (
 	standaloneImgRe = regexp.MustCompile(`^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$`)
 	idRe            = regexp.MustCompile(`^[A-Za-z][\w-]*$`)
 	numRe           = regexp.MustCompile(`^\d{1,5}$`)
+	tableSepRe      = regexp.MustCompile(`^:?-+:?$`)
 
 	codeSpanRe    = regexp.MustCompile("`([^`\n]+)`")
 	imageRe       = regexp.MustCompile(`!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)`)
@@ -391,7 +425,11 @@ func Convert(src string, newTabDefault bool) (*Doc, error) {
 	if err != nil {
 		return nil, err
 	}
-	body += p.footnotesHTML()
+	fn, err := p.footnotesHTML()
+	if err != nil {
+		return nil, err
+	}
+	body += fn
 	if p.mathErr != nil {
 		return nil, p.mathErr
 	}
@@ -443,8 +481,24 @@ func fenceClose(line string, n int) bool {
 	return len(t) >= n && strings.Trim(t, "`") == ""
 }
 
+// isFnIndent reports whether a line is indented enough (4 spaces or a tab) to
+// belong to the footnote definition above it.
+func isFnIndent(l string) bool {
+	return strings.HasPrefix(l, "    ") || strings.HasPrefix(l, "\t")
+}
+
+func trimFnIndent(l string) string {
+	if strings.HasPrefix(l, "\t") {
+		return l[1:]
+	}
+	return l[4:]
+}
+
 // extractFootnotes pulls "[^id]: text" definitions out of the document,
-// skipping anything inside a fenced code block.
+// skipping anything inside a fenced code block. Lines indented by 4 spaces or
+// a tab after the definition belong to the same note, and a blank line followed
+// by an indented line continues it, so a note can hold several paragraphs,
+// hard line breaks, lists and so on.
 func (p *parser) extractFootnotes(lines []string) []string {
 	fence := 0
 	for i, line := range lines {
@@ -458,10 +512,38 @@ func (p *parser) extractFootnotes(lines []string) []string {
 			fence = n
 			continue
 		}
-		if m := fnDefRe.FindStringSubmatch(line); m != nil {
-			p.fnDefs[m[1]] = m[2]
-			lines[i] = ""
+		m := fnDefRe.FindStringSubmatch(line)
+		if m == nil {
+			continue
 		}
+		body := []string{m[2]}
+		lines[i] = ""
+		j := i + 1
+		for j < len(lines) {
+			l := lines[j]
+			if strings.TrimSpace(l) == "" {
+				// A blank run continues the note only if an indented line follows it.
+				k := j
+				for k < len(lines) && strings.TrimSpace(lines[k]) == "" {
+					k++
+				}
+				if k < len(lines) && isFnIndent(lines[k]) {
+					for ; j < k; j++ {
+						body = append(body, "")
+						lines[j] = ""
+					}
+					continue
+				}
+				break
+			}
+			if !isFnIndent(l) {
+				break
+			}
+			body = append(body, trimFnIndent(l))
+			lines[j] = ""
+			j++
+		}
+		p.fnDefs[m[1]] = strings.Join(body, "\n")
 	}
 	return lines
 }
@@ -485,6 +567,7 @@ func isBlockStart(line string) bool {
 		headingRe.MatchString(t) ||
 		hrRe.MatchString(t) ||
 		strings.HasPrefix(t, ">") ||
+		isTableLine(line) ||
 		listRe.MatchString(line)
 }
 
@@ -511,6 +594,8 @@ func (p *parser) blocks() (string, error) {
 			s = "<hr>\n"
 		case strings.HasPrefix(trim, ">"):
 			s, err = p.quote()
+		case isTableLine(line):
+			s, err = p.table()
 		case listRe.MatchString(line):
 			s = p.list()
 		case strings.HasPrefix(trim, "$$"):
@@ -606,7 +691,9 @@ func (p *parser) slug(text string) string {
 func (p *parser) quote() (string, error) {
 	var inner []string
 	for p.pos < len(p.lines) && strings.HasPrefix(strings.TrimSpace(p.lines[p.pos]), ">") {
-		t := strings.TrimPrefix(strings.TrimSpace(p.lines[p.pos]), ">")
+		// Trim only on the left: trailing spaces must survive so that two of
+		// them at the end of a line still make a line break (see paragraph).
+		t := strings.TrimPrefix(strings.TrimLeft(p.lines[p.pos], " \t"), ">")
 		inner = append(inner, strings.TrimPrefix(t, " "))
 		p.pos++
 	}
@@ -682,6 +769,136 @@ func (p *parser) renderList(items []listItem, i *int, indent int) string {
 	}
 	b.WriteString("</" + tag + ">\n")
 	return b.String()
+}
+
+// ---------------------------------------------------------------- tables
+
+// isTableLine reports whether a line belongs to a table: it starts with "|".
+func isTableLine(line string) bool {
+	return strings.HasPrefix(strings.TrimSpace(line), "|")
+}
+
+// splitRow breaks a table line into trimmed cells. The leading and trailing
+// pipes are optional in effect (the leading one is required to start a table,
+// the trailing one may be left off). "\|" is a literal pipe, and pipes inside
+// `code spans` do not split.
+func splitRow(line string) []string {
+	s := strings.TrimSpace(line)
+	var cells []string
+	var cur strings.Builder
+	inCode := false
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch {
+		case c == '\\' && i+1 < len(s) && s[i+1] == '|':
+			cur.WriteByte('|')
+			i++
+		case c == '`':
+			inCode = !inCode
+			cur.WriteByte(c)
+		case c == '|' && !inCode:
+			cells = append(cells, strings.TrimSpace(cur.String()))
+			cur.Reset()
+		default:
+			cur.WriteByte(c)
+		}
+	}
+	cells = append(cells, strings.TrimSpace(cur.String()))
+	cells = cells[1:] // the text before the leading pipe
+	if n := len(cells); n > 0 && cells[n-1] == "" {
+		cells = cells[:n-1] // the text after the trailing pipe
+	}
+	return cells
+}
+
+// tableAligns reports whether cells form a separator row (| --- | :-: |) and,
+// if so, the alignment of each column: "left", "center", "right" or "".
+func tableAligns(cells []string) ([]string, bool) {
+	if len(cells) == 0 {
+		return nil, false
+	}
+	aligns := make([]string, len(cells))
+	for i, c := range cells {
+		if !tableSepRe.MatchString(c) {
+			return nil, false
+		}
+		left, right := strings.HasPrefix(c, ":"), strings.HasSuffix(c, ":")
+		switch {
+		case left && right:
+			aligns[i] = "center"
+		case right:
+			aligns[i] = "right"
+		case left:
+			aligns[i] = "left"
+		}
+	}
+	return aligns, true
+}
+
+// table renders a run of lines that start with "|". The first row is a header
+// only if the second row is a separator row; otherwise every row is data.
+func (p *parser) table() (string, error) {
+	start := p.pos
+	var rows [][]string
+	for p.pos < len(p.lines) && isTableLine(p.lines[p.pos]) {
+		rows = append(rows, splitRow(p.lines[p.pos]))
+		p.pos++
+	}
+
+	var header, aligns []string
+	if len(rows) > 1 {
+		if al, ok := tableAligns(rows[1]); ok {
+			if len(al) != len(rows[0]) {
+				return "", fmt.Errorf("line %d: table header has %d columns but its separator row has %d",
+					start+1, len(rows[0]), len(al))
+			}
+			header, aligns = rows[0], al
+			rows = rows[2:]
+		}
+	}
+
+	cols := len(header)
+	for _, r := range rows {
+		if len(r) > cols {
+			cols = len(r)
+		}
+	}
+
+	cell := func(tag string, row []string, i int) string {
+		text := ""
+		if i < len(row) {
+			text = row[i]
+		}
+		class := ""
+		if i < len(aligns) && aligns[i] != "" {
+			class = ` class="align-` + aligns[i] + `"`
+		}
+		return "<" + tag + class + ">" + p.inline(text) + "</" + tag + ">"
+	}
+	writeRow := func(b *strings.Builder, tag string, row []string) {
+		b.WriteString("<tr>")
+		for i := 0; i < cols; i++ {
+			b.WriteString(cell(tag, row, i))
+		}
+		b.WriteString("</tr>\n")
+	}
+
+	var b strings.Builder
+	b.WriteString("<div class=\"table-wrap\">\n<table>\n")
+	if header != nil {
+		b.WriteString("<thead>\n")
+		writeRow(&b, "th", header)
+		b.WriteString("</thead>\n")
+	}
+	if len(rows) > 0 {
+		b.WriteString("<tbody>\n")
+		for _, r := range rows {
+			writeRow(&b, "td", r)
+		}
+		b.WriteString("</tbody>\n")
+	}
+	b.WriteString("</table>\n</div>\n")
+	return b.String(), nil
 }
 
 // ---------------------------------------------------------------- code
@@ -949,19 +1166,29 @@ func (p *parser) footnoteRef(id string) string {
 	return fmt.Sprintf(`<sup class="fn"><a href="#fn-%d" id="%s" role="doc-noteref">%d</a></sup>`, n, refID, n)
 }
 
-func (p *parser) footnotesHTML() string {
+func (p *parser) footnotesHTML() (string, error) {
 	if len(p.fnOrder) == 0 {
-		return ""
+		return "", nil
 	}
 	var b strings.Builder
 	b.WriteString("<section class=\"footnotes\" role=\"doc-endnotes\">\n<ol>\n")
-	for i, id := range p.fnOrder {
-		n := i + 1
-		fmt.Fprintf(&b, "<li id=\"fn-%d\">%s <a href=\"#fnref-%d\" class=\"back\" role=\"doc-backlink\" aria-label=\"Back to text\">↩</a></li>\n",
-			n, p.inline(p.fnDefs[id]), n)
+	// Index loop, not range: a note may cite another note, which grows fnOrder.
+	for i := 0; i < len(p.fnOrder); i++ {
+		id, n := p.fnOrder[i], i+1
+		body, err := p.parseInner(strings.Split(p.fnDefs[id], "\n"))
+		if err != nil {
+			return "", fmt.Errorf("footnote %q: %w", id, err)
+		}
+		back := fmt.Sprintf(`<a href="#fnref-%d" class="back" role="doc-backlink" aria-label="Back to text">↩</a>`, n)
+		if strings.HasSuffix(body, "</p>\n") {
+			body = strings.TrimSuffix(body, "</p>\n") + " " + back + "</p>\n"
+		} else {
+			body += "<p>" + back + "</p>\n"
+		}
+		fmt.Fprintf(&b, "<li id=\"fn-%d\">\n%s</li>\n", n, body)
 	}
 	b.WriteString("</ol>\n</section>\n")
-	return b.String()
+	return b.String(), nil
 }
 
 func initKatex() {
