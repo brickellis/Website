@@ -140,3 +140,11 @@ Each additional \$10,000 in yearly tuition debt
 The actual logistics of debt are much more complicated than this, but the rough approximations are good. When deciding between schools, ask yourself if the school charging $10,000 more a year is worth paying an additional \$71,950 over the next fourteen and a half years.
 
 [^1]: The rates for Federal Direct Unsubsidized Loans for graduate and professional students are currently an 8.07% interest rate and a 1.057% origination fee. Also note that these rates change yearly, so each loan can have different rates.
+
+### BYU
+
+BYU's School of Medicine lists tuition at \$25,000 for members of the Church of Jesus Christ of Latter-Day Saints and \$50,000 otherwise.
+
+Compare it to other accredited MD programs and you will see how remarkable that is.
+
+BYU's inaugural class will comprise sixty students. [Here](https://medicine.byu.edu/admissions/how-to-apply){new} is the link to the application.

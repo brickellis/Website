@@ -2,8 +2,11 @@
 title: BYU School of Medicine Resources
 ---
 
+I think that some of the greatest work being done right now is by the BYU School of Medicine. Most of my colleagues have no clue about what goes on in Provo, UT, so I put together some resources about it.
+
+[Mission](/byu-school-of-medicine/mission)[^1]  
+[Location](/byu-school-of-medicine/location)  
 [Development Timeline](/byu-school-of-medicine/timeline)  
-[Why You Should Consider BYU](/byu-school-of-medicine/essay)[^1]  
 [The Math of Medical School Debt](/byu-school-of-medicine/the-math-of-med-school-debt)
 
 [^1]: Please note that I am not affiliated with the BYU School of Medicine.
