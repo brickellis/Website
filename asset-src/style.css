@@ -336,3 +336,8 @@ details.toc ul ul {
     white-space: normal;
   }
 }
+
+.indent {
+  display: block;
+  padding-left: calc(var(--indent, 1) * 2em);
+}

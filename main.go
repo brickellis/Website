@@ -62,11 +62,34 @@ package main
 //	> Roses are red,
 //	> violets are blue.
 //
+// Indents: start a line with ~ to indent it, ~~ for two levels, and so on.
+// This works in paragraphs, quotes ("> ~text") and footnotes. An indented line
+// always starts on a new line. A ~ anywhere else in a line is left alone;
+// write \~ to start a line with a real tilde:
+//
+//	Accrued Interest is based on
+//	~The size of the loan
+//	~~The principal
+//
+// Colors: write [.alias]{text} to color text, with the aliases defined in
+// assets/colors.json (embedded when the program is built):
+//
+//	{ "rate": "#c0392b", "principal": "#2e86de" }
+//
+// The same form works inside math, where it is turned into KaTeX's
+// \htmlClass for you, and colors can be nested:
+//
+//	The rate is [.rate]{8.07%}, so $A = [.principal]{P}\,[.rate]{r}\,t$.
+//
+// An alias that isn't in colors.json, or a [.alias]{ that is never closed,
+// stops the build.
+//
 // Pages expect style.css at the root of the merged site. Pages with math also
 // need katex/katex.css and katex/fonts/ (copied from KaTeX's dist/ folder).
 
 import (
 	_ "embed"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"html"
@@ -76,6 +99,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -91,9 +115,52 @@ var (
 	katexOnce  sync.Once
 	katexVM    *goja.Runtime
 	katexFn    goja.Callable
+	katexTrust goja.Value // lets KaTeX use \htmlClass and nothing else
 	katexErr   error
 	katexCache = map[string]string{} // display flag + TeX -> HTML
 )
+
+//go:embed assets/colors.json
+var colorsJSON []byte
+
+var (
+	colors   map[string]string // alias -> CSS color, from colors.json
+	colorCSS string            // <style> block with one .c-alias rule per color
+
+	colorNameRe  = regexp.MustCompile(`^[A-Za-z0-9][\w-]*$`)
+	colorValueRe = regexp.MustCompile(`^[#\w\s(),.%/-]+$`)
+)
+
+// loadColors reads the embedded colors.json and builds the CSS for it.
+func loadColors() error {
+	colors = map[string]string{}
+	if err := json.Unmarshal(colorsJSON, &colors); err != nil {
+		return fmt.Errorf("colors.json: %w", err)
+	}
+	names := make([]string, 0, len(colors))
+	for name, value := range colors {
+		if !colorNameRe.MatchString(name) {
+			return fmt.Errorf("colors.json: %q is not a valid alias (use letters, digits, - and _, starting with a letter)", name)
+		}
+		if !colorValueRe.MatchString(value) {
+			return fmt.Errorf("colors.json: %q has an invalid color %q", name, value)
+		}
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	if len(names) == 0 {
+		colorCSS = ""
+		return nil
+	}
+	var b strings.Builder
+	b.WriteString("<style>\n")
+	for _, name := range names {
+		fmt.Fprintf(&b, ".c-%s { color: %s; }\n", name, colors[name])
+	}
+	b.WriteString("</style>\n")
+	colorCSS = b.String()
+	return nil
+}
 
 const pageTmpl = `<!DOCTYPE html>
 <html lang="en">
@@ -119,6 +186,10 @@ func main() {
 	addr := flag.String("addr", ":8080", "address for the static server")
 	flag.Parse()
 
+	if err := loadColors(); err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		os.Exit(1)
+	}
 	if err := docs(*src, *assets, *out, *newTab); err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
@@ -352,6 +423,8 @@ func renderPage(doc *Doc, root string) string {
 	if doc.Math {
 		extraHead = `<link rel="stylesheet" href="` + root + "katex/katex.css\">\n"
 	}
+	// After the stylesheets, so the colors win over style.css.
+	extraHead += colorCSS
 	// The home link is on by default; "nav: false" in the front matter drops it.
 	nav := `<nav class="home"><a href="` + root + "index.html\">BrickAcademy</a></nav>\n"
 	switch strings.ToLower(doc.Meta["nav"]) {
@@ -378,7 +451,14 @@ type parser struct {
 	fnNum      map[string]int
 	fnRefCount map[string]int
 	math       bool  // set once any math has been rendered
-	mathErr    error // first KaTeX failure, reported by Convert
+	err        error // first inline failure (bad math, bad color), reported by Convert
+}
+
+// fail remembers the first inline error; Convert reports it, so nothing is written.
+func (p *parser) fail(err error) {
+	if p.err == nil {
+		p.err = err
+	}
 }
 
 var (
@@ -401,6 +481,7 @@ var (
 	italicRe      = regexp.MustCompile(`\*([^*\s](?:[^*]*[^*\s])?)\*`)
 	supRe         = regexp.MustCompile(`\^([^^\s]+)\^`)
 	placeholderRe = regexp.MustCompile(`\x00(\d+)\x00`)
+	colorOpenRe   = regexp.MustCompile(`\[\.([A-Za-z0-9][\w-]*)\]\{`)
 )
 
 // Convert turns Markdown source into a Doc.
@@ -430,8 +511,8 @@ func Convert(src string, newTabDefault bool) (*Doc, error) {
 		return nil, err
 	}
 	body += fn
-	if p.mathErr != nil {
-		return nil, p.mathErr
+	if p.err != nil {
+		return nil, p.err
 	}
 	return &Doc{Meta: meta, Body: body, Math: p.math}, nil
 }
@@ -616,24 +697,71 @@ func (p *parser) blocks() (string, error) {
 // into <br>. Any real \x01 in the source is dropped so it cannot be forged.
 const hardBreak = "\x01"
 
+// indentMark stands in for one level of indent and indentEnd for the end of an
+// indented line, until the text has been HTML-escaped; inlineRaw then turns a
+// run of indentMarks into <span class="indent" style="--indent: N"> and
+// indentEnd into </span>. The span is styled as a block, so the whole line,
+// wrapped parts included, is indented. Any real \x02 or \x03 in the source is
+// dropped so they cannot be forged.
+const (
+	indentMark = "\x02"
+	indentEnd  = "\x03"
+)
+
+var indentOpenRe = regexp.MustCompile(indentMark + "+")
+
+// lineIndent strips leading tildes from a trimmed line, one indent level per
+// tilde, plus any spaces after them. "\~" at the start is a literal tilde.
+func lineIndent(s string) (int, string) {
+	if strings.HasPrefix(s, `\~`) {
+		return 0, s[1:]
+	}
+	n := 0
+	for n < len(s) && s[n] == '~' {
+		n++
+	}
+	return n, strings.TrimLeft(s[n:], " \t")
+}
+
 func (p *parser) paragraph() string {
 	var sb strings.Builder
 	first := true
+	hard := false     // the previous line ended in two spaces
+	inIndent := false // an indented line is open and not yet closed
 	for p.pos < len(p.lines) && (first || !isBlockStart(p.lines[p.pos])) {
-		first = false
-		raw := strings.ReplaceAll(strings.TrimRight(p.lines[p.pos], "\r\n"), hardBreak, "")
-		sb.WriteString(strings.TrimSpace(raw))
-		p.pos++
+		raw := strings.TrimRight(p.lines[p.pos], "\r\n")
+		raw = strings.ReplaceAll(raw, hardBreak, "")
+		raw = strings.ReplaceAll(raw, indentMark, "")
+		raw = strings.ReplaceAll(raw, indentEnd, "")
+		level, text := lineIndent(strings.TrimSpace(raw))
 
-		// Only a line that is followed by more of the same paragraph can break.
-		if p.pos >= len(p.lines) || isBlockStart(p.lines[p.pos]) {
-			break
+		// Separator before this line. An indented line runs until the next
+		// break (two trailing spaces) or the next indented line; it is a block,
+		// so closing or opening one starts a new line without a <br>.
+		if !first {
+			switch {
+			case inIndent && (hard || level > 0):
+				sb.WriteString(indentEnd)
+				inIndent = false
+			case level > 0:
+				// The indented block starts on its own line.
+			case hard:
+				sb.WriteString(hardBreak)
+			default:
+				sb.WriteByte(' ')
+			}
 		}
-		if strings.HasSuffix(raw, "  ") {
-			sb.WriteString(hardBreak)
-		} else {
-			sb.WriteByte(' ')
+		first = false
+		if level > 0 {
+			sb.WriteString(strings.Repeat(indentMark, level))
+			inIndent = true
 		}
+		sb.WriteString(text)
+		hard = strings.HasSuffix(raw, "  ")
+		p.pos++
+	}
+	if inIndent {
+		sb.WriteString(indentEnd)
 	}
 	text := sb.String()
 	if m := standaloneImgRe.FindStringSubmatch(text); m != nil {
@@ -1101,6 +1229,8 @@ func (p *parser) inlineRaw(text string, st *stash) string {
 	})
 	// 1b. Math: contents are literal TeX, rendered by KaTeX.
 	text = p.mathInline(text, st)
+	// 1c. Colors: [.alias]{...}, whose contents are inline Markdown.
+	text = p.colorSpans(text, st)
 	// 2. Images.
 	text = imageRe.ReplaceAllStringFunc(text, func(m string) string {
 		g := imageRe.FindStringSubmatch(m)
@@ -1124,10 +1254,80 @@ func (p *parser) inlineRaw(text string, st *stash) string {
 	// 5. Escape what is left, then bold, italic, superscript.
 	text = html.EscapeString(text)
 	text = strings.ReplaceAll(text, hardBreak, "<br>\n")
+	text = indentOpenRe.ReplaceAllStringFunc(text, func(m string) string {
+		return fmt.Sprintf(`<span class="indent" style="--indent: %d">`, len(m))
+	})
+	text = strings.ReplaceAll(text, indentEnd, "</span>")
 	text = boldRe.ReplaceAllString(text, "<strong>$1</strong>")
 	text = italicRe.ReplaceAllString(text, "<em>$1</em>")
 	text = supRe.ReplaceAllString(text, "<sup>$1</sup>")
 	return text
+}
+
+// colorSpans replaces [.alias]{...} with stashed <span class="c-alias">. The
+// closing brace is the one that balances the opening brace, so the contents can
+// hold braces and further colors. Math has already been stashed by then, so
+// braces inside $...$ never count.
+func (p *parser) colorSpans(text string, st *stash) string {
+	var out strings.Builder
+	for {
+		loc := colorOpenRe.FindStringSubmatchIndex(text)
+		if loc == nil {
+			out.WriteString(text)
+			return out.String()
+		}
+		name := text[loc[2]:loc[3]]
+		open := loc[1] // just past the "{"
+		depth, end := 1, -1
+		for j := open; j < len(text) && end < 0; j++ {
+			switch text[j] {
+			case '{':
+				depth++
+			case '}':
+				depth--
+				if depth == 0 {
+					end = j
+				}
+			}
+		}
+		if end < 0 {
+			p.fail(fmt.Errorf("[.%s]{ is never closed with }", name))
+			out.WriteString(text)
+			return out.String()
+		}
+		if _, ok := colors[name]; !ok {
+			p.fail(fmt.Errorf("unknown color %q in [.%s]{%s} (add it to colors.json)", name, name, text[open:end]))
+		}
+		inner := p.inlineRaw(text[open:end], st)
+		out.WriteString(text[:loc[0]])
+		out.WriteString(st.put(`<span class="c-` + name + `">` + inner + `</span>`))
+		text = text[end+1:]
+	}
+}
+
+// colorTeX turns [.alias]{...} inside TeX into \htmlClass{c-alias}{...}. Only
+// the "[.alias]" part changes, so TeX itself matches the braces.
+func (p *parser) colorTeX(tex string) string {
+	locs := colorOpenRe.FindAllStringSubmatchIndex(tex, -1)
+	if locs == nil {
+		return tex
+	}
+	var b strings.Builder
+	last := 0
+	for _, l := range locs {
+		if l[0] > 0 && tex[l[0]-1] == '\\' {
+			continue // \[ is a TeX command, not a color
+		}
+		name := tex[l[2]:l[3]]
+		if _, ok := colors[name]; !ok {
+			p.fail(fmt.Errorf("unknown color %q in math %q (add it to colors.json)", name, tex))
+		}
+		b.WriteString(tex[last:l[0]])
+		b.WriteString(`\htmlClass{c-` + name + `}{`)
+		last = l[1]
+	}
+	b.WriteString(tex[last:])
+	return b.String()
 }
 
 func isExternal(href string) bool {
@@ -1207,7 +1407,13 @@ func initKatex() {
 		katexErr = fmt.Errorf("katex.renderToString is not a function")
 		return
 	}
-	katexVM, katexFn = vm, fn
+	// \htmlClass is off unless trusted; trust it and no other HTML command.
+	trust, err := vm.RunString(`(function (ctx) { return ctx.command === "\\htmlClass"; })`)
+	if err != nil {
+		katexErr = fmt.Errorf("setting up KaTeX trust: %w", err)
+		return
+	}
+	katexVM, katexFn, katexTrust = vm, fn, trust
 }
 
 // renderMath turns TeX into KaTeX's HTML (with MathML for screen readers).
@@ -1227,6 +1433,7 @@ func renderMath(tex string, display bool) (string, error) {
 	_ = opts.Set("displayMode", display)
 	_ = opts.Set("throwOnError", true)
 	_ = opts.Set("strict", "ignore") // strict warnings go to console, which goja lacks
+	_ = opts.Set("trust", katexTrust)
 	v, err := katexFn(goja.Undefined(), katexVM.ToValue(tex), opts)
 	if err != nil {
 		return "", err
@@ -1239,11 +1446,9 @@ func renderMath(tex string, display bool) (string, error) {
 // mathHTML renders one formula. A failure is remembered on the parser (Convert
 // reports it, so nothing is written) and the raw TeX is returned meanwhile.
 func (p *parser) mathHTML(tex string, display bool) string {
-	h, err := renderMath(strings.TrimSpace(tex), display)
+	h, err := renderMath(p.colorTeX(strings.TrimSpace(tex)), display)
 	if err != nil {
-		if p.mathErr == nil {
-			p.mathErr = fmt.Errorf("math %q: %w", tex, err)
-		}
+		p.fail(fmt.Errorf("math %q: %w", tex, err))
 		return html.EscapeString(tex)
 	}
 	p.math = true
