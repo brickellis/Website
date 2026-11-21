@@ -1,6 +1,6 @@
 ---
 title: The Math of Medical School Debt
-date: November 17, 2026
+date: November 20, 2026
 ---
 
 The mathematics of debt are not intuitive, and it is easy to accept future debt in exchange for immediate financial flexibility. The interest on that debt is not often fully calculated, and the obligations of that debt are not fully understood.
