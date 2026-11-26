@@ -263,6 +263,16 @@
         flex: none
     }
 
+    .n.g .len {
+        flex: none;
+        color: var(--mut);
+        font-size: 11px
+    }
+
+    .n.g .ty {
+        color: var(--mut)
+    }
+
     a.nl {
         color: inherit;
         text-decoration: none
@@ -493,6 +503,7 @@
         $("gm").innerHTML = `<div class="mut" id="gst"></div><input id="gi" placeholder="Guess a name" autocomplete="off" spellcheck="false">
   <div class="gg" id="gl"></div>`;
         const gi = $("gi"); gi.focus();
+        gi.oninput = renderGame;   // live grey fill as the guess is typed
         gi.onkeydown = ev => {
             if (ev.key !== "Enter") return;
             const g = gi.value.trim().toLowerCase(); gi.value = "";
@@ -518,11 +529,16 @@
         renderGame();
     }
     function renderGame() {
+        const typ = $("gi").value.trim().toLowerCase();
         const side = (t, k) => {
             const item = (j, r) => {
                 const got = G.got[k].has(j), show = got || done(k);
-                const hint = names[j][0] + " _".repeat(names[j].length - 1);
-                return `<div class="n g"><span class="rk">${r + 1}</span><span style="${show && !got ? "color:var(--mut)" : ""}">${show ? nameLink(j, names[j]) : hint}</span></div>`;
+                const L = names[j].length;
+                // the current guess fills in grey if it starts with the same letter and isn't longer than the name
+                const fit = typ.length > 1 && typ[0] === low[j][0] && typ.length <= L;
+                const hint = [esc(names[j][0])].concat(Array.from({ length: L - 1 }, (_, p) =>
+                    fit && p + 1 < typ.length ? `<span class="ty">${esc(typ[p + 1])}</span>` : "_")).join(" ");
+                return `<div class="n g"><span class="rk">${r + 1}</span><span style="${show && !got ? "color:var(--mut)" : ""}">${show ? nameLink(j, names[j]) : hint}</span><span class="len">${L}</span></div>`;
             }, ids = G.lists[k];
             return `<div><h2>${t}</h2><div class="mut st">Strikes (${G.bad[k].length}/3): ${G.bad[k].map(x => guessLink(x, k)).join(", ")}</div><div class="g2">` +
                 `<div>${ids.slice(0, 10).map((j, r) => item(j, r)).join("")}</div><div>${ids.slice(10).map((j, r) => item(j, r + 10)).join("")}</div></div></div>`;
