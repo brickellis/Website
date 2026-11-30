@@ -16,6 +16,7 @@ Lastly, here are some notable names my friends and I found:
 
 - [Khaleesi](/names/#Khaleesi-F){new} / [Arya](/names/#Arya-F){new}
 - [Hermione](/names/#Hermione-F){new}
+- [Link](/names/#Link-M){new} / [Zelda](/names/#Zelda-F){new}
 - [Texas](/names/#Texas-M){new} / [Tex](/names/#Tex-M){new}
 - [Hillary](/names/#Hillary-F){new} / [Hilary](/names/#Hilary-F){new}
 - [Beyonce](/names/#Beyonce-F){new}
