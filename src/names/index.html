@@ -220,12 +220,39 @@
         font: inherit;
         font-size: 20px;
         padding: 6px 0;
-        margin: 8px 0;
-        outline: 0
+        margin: 8px 0 4px;
+        outline: 0;
+        border-radius: 0
     }
 
     #gi:focus {
         border-color: var(--ac)
+    }
+
+    /* score, guess box and last-guess feedback stay pinned while the lists scroll */
+    #gbar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: var(--bg);
+        padding: 6px 0 4px
+    }
+
+    #gfb {
+        min-height: 20px;
+        font-size: 13px;
+        color: var(--mut)
+    }
+
+    #gfb.hit {
+        color: var(--ac)
+    }
+
+    .gctl {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 14px 0
     }
 
     .gg {
@@ -273,6 +300,11 @@
         color: var(--mut)
     }
 
+    /* blanks drawn without spaces, so long names fit narrow columns */
+    .hint {
+        letter-spacing: .22em
+    }
+
     a.nl {
         color: inherit;
         text-decoration: none
@@ -310,6 +342,54 @@
     nav.home a:hover {
         color: var(--ac);
         text-decoration: underline
+    }
+
+    @media(max-width:640px) {
+        body {
+            padding-left: 16px;
+            padding-right: 16px
+        }
+
+        /* don't float over the pinned guess bar */
+        nav.home {
+            position: absolute
+        }
+
+        /* girls and boys stack instead of four cramped columns */
+        .gg {
+            grid-template-columns: 1fr;
+            gap: 24px
+        }
+
+        .g2 {
+            gap: 16px
+        }
+
+        .n.g {
+            font-size: 14px;
+            padding: 5px 0
+        }
+
+        /* 16px+ keeps iOS from zooming on focus */
+        .btn,
+        #gs,
+        #gy {
+            font-size: 16px;
+            padding: 8px 12px
+        }
+
+        #glink {
+            font-size: 14px;
+            padding: 6px 10px
+        }
+
+        .gctl .btn {
+            flex: 1
+        }
+
+        #gi {
+            font-size: 22px
+        }
     }
 </style>
 <nav class="home"><a href="/">BrickAcademy</a></nav>
@@ -476,6 +556,7 @@
     // a guess that is a known name links to its page (prefer the side it's listed under)
     const guessLink = (g, k) => { const f = find.get(g); if (!f) return esc(g); const i = f[k] >= 0 ? f[k] : f[1 - k]; return nameLink(i, g); };
     const esc = t => t.replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";");
+    const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
     // a side (0 = girls, 1 = boys) is finished after 3 strikes or once all 20 names are found
     const done = k => G.bad[k].length >= 3 || G.got[k].size >= 20;
     // Top 20 for a place + year, read from names.bin. s = -1 means national, y = 0 means all time.
@@ -489,7 +570,7 @@
     const yearOpts = s => Array.from({ length: Y }, (_, k) => Y0 + Y - 1 - k).filter(y => topL[topAt(s, 0, y)] !== NONE).map(y => `<option>${y}</option>`).join("");
     function showGame() {
         $("game").innerHTML = `<div class="hd"><h1>The Name Game</h1></div>
-  <div style="margin:14px 0"><select id="gs"><option value="-1">National</option>${codes.map((c, k) => `<option value="${k}">${c}</option>`).join("")}</select>
+  <div class="gctl"><select id="gs"><option value="-1">National</option>${codes.map((c, k) => `<option value="${k}">${c}</option>`).join("")}</select>
   <select id="gy"><option value="0">All Time</option>${yearOpts(-1)}</select> <button class="btn" id="gb">Start</button></div><div id="gm"></div>`;
         $("gs").onchange = () => {  // only offer years that exist for the chosen place
             const y = $("gy").value; $("gy").innerHTML = `<option value="0">All Time</option>${yearOpts(+$("gs").value)}`;
@@ -499,23 +580,30 @@
     }
     function startGame() {
         const s = +$("gs").value, y = +$("gy").value;
-        G = { lists: [top20(s, y, 0), top20(s, y, 1)], got: [new Set(), new Set()], bad: [[], []], pts: 0 };
-        $("gm").innerHTML = `<div class="mut" id="gst"></div><input id="gi" placeholder="Guess a name" autocomplete="off" spellcheck="false">
+        G = { lists: [top20(s, y, 0), top20(s, y, 1)], got: [new Set(), new Set()], bad: [[], []], pts: 0, msg: "", hit: false };
+        $("gm").innerHTML = `<div id="gbar"><div class="mut" id="gst"></div>
+  <input id="gi" placeholder="Guess a name" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+  <div id="gfb"></div></div>
   <div class="gg" id="gl"></div>`;
         const gi = $("gi"); gi.focus();
         gi.oninput = renderGame;   // live grey fill as the guess is typed
         gi.onkeydown = ev => {
             if (ev.key !== "Enter") return;
+            ev.preventDefault();
             const g = gi.value.trim().toLowerCase(); gi.value = "";
-            if (!g || G.bad[0].includes(g) || G.bad[1].includes(g)) return;   // repeat strikes don't count
-            let hit = false;
+            if (!g) return;
+            if (G.bad[0].includes(g) || G.bad[1].includes(g)) {   // repeat strikes don't count
+                G.msg = cap(g) + " · already a strike"; G.hit = false; return renderGame();
+            }
+            let hit = false, fresh = [], old = false;
             // check both lists, so a name in the top 20 of both sexes is marked on both
             G.lists.forEach((l, k) => {
                 if (done(k)) return;
                 l.forEach((j, r) => {
                     if (low[j] !== g) return;
                     hit = true;
-                    if (!G.got[k].has(j)) { G.got[k].add(j); G.pts++; }
+                    if (!G.got[k].has(j)) { G.got[k].add(j); G.pts++; fresh.push("#" + (r + 1) + (k ? " boys" : " girls")); }
+                    else old = true;
                 });
             });
             if (!hit) {   // strike goes to the sex that uses the name more (unknown names: the side with fewer strikes)
@@ -523,6 +611,11 @@
                 let k = a != b ? (a > b ? 0 : 1) : G.bad[0].length <= G.bad[1].length ? 0 : 1;
                 if (done(k)) k = 1 - k;   // that side is finished: the guess counts against the other side
                 if (!done(k)) G.bad[k].push(g);
+                G.msg = "✗ " + cap(g) + " · strike (" + (k ? "boys" : "girls") + ")"; G.hit = false;
+            } else if (fresh.length) {
+                G.msg = "✓ " + cap(g) + " · " + fresh.join(", "); G.hit = true;
+            } else if (old) {
+                G.msg = cap(g) + " · already found"; G.hit = false;
             }
             renderGame();
         };
@@ -536,17 +629,20 @@
                 const L = names[j].length;
                 // the current guess fills in grey if it starts with the same letter and isn't longer than the name
                 const fit = typ.length > 1 && typ[0] === low[j][0] && typ.length <= L;
-                const hint = [esc(names[j][0])].concat(Array.from({ length: L - 1 }, (_, p) =>
-                    fit && p + 1 < typ.length ? `<span class="ty">${esc(typ[p + 1])}</span>` : "_")).join(" ");
+                const hint = `<span class="hint">` + [esc(names[j][0])].concat(Array.from({ length: L - 1 }, (_, p) =>
+                    fit && p + 1 < typ.length ? `<span class="ty">${esc(typ[p + 1])}</span>` : "_")).join("") + `</span>`;
                 return `<div class="n g"><span class="rk">${r + 1}</span><span style="${show && !got ? "color:var(--mut)" : ""}">${show ? nameLink(j, names[j]) : hint}</span><span class="len">${L}</span></div>`;
             }, ids = G.lists[k];
             return `<div><h2>${t}</h2><div class="mut st">Strikes (${G.bad[k].length}/3): ${G.bad[k].map(x => guessLink(x, k)).join(", ")}</div><div class="g2">` +
                 `<div>${ids.slice(0, 10).map((j, r) => item(j, r)).join("")}</div><div>${ids.slice(10).map((j, r) => item(j, r + 10)).join("")}</div></div></div>`;
         };
-        $("gst").textContent = "Score " + G.pts + "/40";
+        $("gst").textContent = "Score " + G.pts + "/40 · Girls " + G.got[0].size + "/20 · Boys " + G.got[1].size + "/20";
+        $("gfb").textContent = G.msg;
+        $("gfb").className = G.hit ? "hit" : "";
         $("gl").innerHTML = side("GIRLS", 0) + side("BOYS", 1);
         if (!done(0) || !done(1)) return;
         $("gi").style.display = "none";
+        $("gfb").textContent = "Game over · " + G.pts + "/40";
     }
 
     q.oninput = () => {
